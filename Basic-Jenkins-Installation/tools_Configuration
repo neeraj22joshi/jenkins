@@ -1,0 +1,87 @@
+The paths are different because each software package has a different installation layout and purpose.
+
+Git: /usr/bin/git
+Git is an executable program. Jenkins needs the path to the actual Git executable:
+which git
+
+Example output:
+/usr/bin/git
+
+So in Jenkins Git configuration, you provide the executable path:
+/usr/bin/git
+
+
+JDK: /usr/lib/jvm/java-17-openjdk
+For JDK, Jenkins expects JAVA_HOME, not the java executable itself.
+If you run:
+which java
+
+you might get:
+/usr/bin/java
+
+But that's usually a symbolic link pointing to the real JDK installation.
+To find JAVA_HOME:
+
+readlink -f $(which java)
+
+Example:
+/usr/lib/jvm/java-17-openjdk-amd64/bin/java
+
+The JAVA_HOME is the parent directory above bin:
+/usr/lib/jvm/java-17-openjdk-amd64
+
+Jenkins uses this directory and automatically accesses:
+$JAVA_HOME/bin/java
+$JAVA_HOME/bin/javac
+
+
+Maven: /opt/maven
+Like JDK, Jenkins expects MAVEN_HOME, not the mvn executable.
+Suppose:
+which mvn
+
+returns:
+/usr/bin/mvn
+
+Again, this is often just a wrapper or symbolic link.
+Find the real Maven installation:
+readlink -f $(which mvn)
+
+Example:
+/opt/maven/bin/mvn
+
+Then MAVEN_HOME becomes:
+/opt/maven
+
+Jenkins automatically uses:
+$MAVEN_HOME/bin/mvn
+
+
+General Rule for Jenkins Tools
+Tool
+Jenkins expects
+Example
+Git
+Executable path
+/usr/bin/git
+JDK
+JAVA_HOME directory
+/usr/lib/jvm/java-17-openjdk-amd64
+Maven
+MAVEN_HOME directory
+/opt/maven
+
+Think of it this way:
+Git configuration = "Where is the git command?"
+JDK configuration = "Where is the Java installation?"
+Maven configuration = "Where is the Maven installation?"
+You can always discover the correct paths on Linux with:
+which git
+which java
+which mvn
+
+readlink -f $(which java)
+readlink -f $(which mvn)
+
+These commands reveal the executable locations and the actual installation directories that Jenkins should use.
+
