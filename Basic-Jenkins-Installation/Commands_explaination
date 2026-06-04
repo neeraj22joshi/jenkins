@@ -1,0 +1,488 @@
+1. Update Linux Packages
+sudo yum -y update
+
+sudo
+Stands for:
+Super User DO
+
+Runs the command with root (administrator) privileges.
+Without sudo, a normal user cannot install software.
+
+yum
+Package manager for RHEL-based distributions:
+Amazon Linux 2
+CentOS
+Red Hat Enterprise Linux
+Think of it as:
+Linux App Store
+
+It downloads software from repositories.
+
+update
+yum update
+
+Checks all installed packages and upgrades them to the latest versions available in repositories.
+Example:
+Before:
+git 2.30
+openssl 1.1.1
+
+After:
+git 2.47
+openssl 3.0
+
+
+-y
+Automatically answers:
+yes
+
+to prompts.
+Without -y:
+Proceed [y/N]?
+
+
+2. Install Git
+sudo yum install -y git
+
+install
+Tells yum:
+Download and install package
+
+git
+Package name.
+Git is a Version Control System.
+Examples:
+git clone
+git pull
+git push
+
+Used heavily by Jenkins.
+
+What happens internally?
+Yum:
+Finds git package.
+Resolves dependencies.
+Downloads RPM packages.
+Installs binaries.
+After installation:
+which git
+
+returns:
+/usr/bin/git
+
+
+3. Install Java Runtime
+sudo yum install -y java-21-amazon-corretto
+
+
+Java Runtime Environment
+Provides:
+java command
+
+Used to run Java programs.
+Example:
+java -jar app.jar
+
+
+Amazon Corretto
+Amazon's OpenJDK distribution.
+Benefits:
+Free
+Supported by AWS
+Production-ready
+
+After installation:
+java --version
+
+might show:
+openjdk 21
+Amazon Corretto 21.0.x
+
+
+4. Install Java Development Kit
+sudo yum install -y java-21-amazon-corretto-devel
+
+
+Why another package?
+Runtime package allows:
+Run Java
+
+Development package allows:
+Compile Java
+
+Includes:
+javac
+jar
+javadoc
+
+
+Example
+Compile:
+javac Hello.java
+
+Run:
+java Hello
+
+
+Maven needs the JDK.
+Without it:
+No compiler is provided
+
+errors occur.
+
+5. Change Directory
+cd /opt
+
+
+cd
+Means:
+Change Directory
+
+Moves current working directory.
+
+/opt
+Linux convention for manually installed software.
+Examples:
+/opt/apache-maven
+/opt/tomcat
+/opt/sonarqube
+
+
+Check location:
+pwd
+
+Output:
+/opt
+
+
+6. Download Maven
+sudo wget https://dlcdn.apache.org/maven/maven-3/3.9.16/binaries/apache-maven-3.9.16-bin.tar.gz
+
+
+wget
+Means:
+Web Get
+
+Downloads files from URLs.
+Equivalent concept:
+Browser download
+
+but from terminal.
+
+URL Breakdown
+https://dlcdn.apache.org
+
+Apache mirror server.
+
+maven-3
+
+Maven major version branch.
+
+apache-maven-3.9.16-bin.tar.gz
+
+Compressed Maven package.
+
+After download:
+ls
+
+shows:
+apache-maven-3.9.16-bin.tar.gz
+
+
+7. Extract Maven
+sudo tar -xvf apache-maven-3.9.16-bin.tar.gz
+
+
+tar
+Archive utility.
+Linux equivalent of:
+zip/unzip
+
+
+Option Breakdown
+-x
+
+Extract.
+
+-v
+
+Verbose.
+Displays extracted files.
+
+-f
+
+Specifies archive file.
+
+Result:
+/opt/apache-maven-3.9.16
+
+created.
+
+Inside:
+ls apache-maven-3.9.16
+
+shows:
+bin
+boot
+conf
+lib
+
+
+8. Return to Home Directory
+cd ~
+
+
+~
+Shortcut for user's home.
+Example:
+/home/ec2-user
+
+or
+/root
+
+depending on current user.
+
+9. Configure Maven Environment Variables
+
+First Command
+echo 'export M2_HOME=/opt/apache-maven-3.9.16' >> ~/.bash_profile
+
+
+echo
+Prints text.
+Example:
+echo hello
+
+Output:
+hello
+
+
+>>
+Append operator.
+Adds text to file.
+Creates file if missing.
+
+After execution:
+cat ~/.bash_profile
+
+contains:
+export M2_HOME=/opt/apache-maven-3.9.16
+
+
+export
+Makes variable available to child processes.
+
+M2_HOME
+Convention used by Maven.
+Stores installation directory:
+/opt/apache-maven-3.9.16
+
+
+Second Command
+echo 'export M2=$M2_HOME/bin' >> ~/.bash_profile
+
+Creates:
+export M2=$M2_HOME/bin
+
+Meaning:
+/opt/apache-maven-3.9.16/bin
+
+
+Third Command
+echo 'export PATH=$M2:$PATH' >> ~/.bash_profile
+
+
+PATH
+One of the most important Linux variables.
+Contains directories searched when commands are executed.
+Example:
+echo $PATH
+
+Output:
+/usr/local/bin:/usr/bin:/bin
+
+
+When you type:
+mvn
+
+Linux checks each PATH directory.
+Without PATH update:
+mvn: command not found
+
+
+After update:
+Linux finds:
+/opt/apache-maven-3.9.16/bin/mvn
+
+automatically.
+
+10. Reload Variables
+source ~/.bash_profile
+
+
+source
+Reads and executes file immediately.
+Without this:
+You must log out and log back in.
+
+Equivalent:
+. ~/.bash_profile
+
+
+11. Print Variable
+echo $M2_HOME
+
+Displays:
+/opt/apache-maven-3.9.16
+
+Used for verification.
+
+12. Verify Installations
+git --version
+
+Shows Git version.
+
+java --version
+
+Shows Java version.
+
+mvn --version
+
+Shows:
+Maven version
+Java version
+Maven home
+Example:
+Apache Maven 3.9.16
+Java version: 21
+
+
+13. Add Jenkins Repository
+sudo wget -O /etc/yum.repos.d/jenkins.repo \
+https://pkg.jenkins.io/redhat-stable/jenkins.repo
+
+
+-O
+Output file.
+Saves downloaded content as:
+/etc/yum.repos.d/jenkins.repo
+
+
+Repository file tells yum:
+Where Jenkins packages are located
+
+
+14. Import Jenkins GPG Key
+sudo rpm --import https://pkg.jenkins.io/redhat-stable/jenkins.io-2023.key
+
+
+rpm
+RPM Package Manager.
+Low-level package system under yum.
+
+--import
+Imports a public cryptographic key.
+Purpose:
+Verify Jenkins packages are genuine
+
+
+Without it:
+Signature verification failed
+
+can occur.
+
+15. Upgrade Packages
+sudo yum -y upgrade
+
+Similar to update.
+Refreshes packages after adding Jenkins repository.
+
+16. Install Jenkins
+sudo yum install -y jenkins
+
+Downloads and installs:
+Jenkins WAR
+Jenkins Service
+Configuration files
+
+Important directories:
+/var/lib/jenkins
+
+Jenkins home.
+
+/var/log/jenkins
+
+Logs.
+
+17. Reload systemd
+sudo systemctl daemon-reload
+
+
+systemctl
+Controls Linux services.
+
+daemon-reload
+Reloads service definitions.
+Lets Linux recognize:
+jenkins.service
+
+
+18. Enable Jenkins
+sudo systemctl enable jenkins
+
+Configures automatic startup.
+Meaning:
+Start Jenkins after every reboot
+
+
+19. Start Jenkins
+sudo systemctl start jenkins
+
+Starts Jenkins immediately.
+
+Internally:
+Java process starts
+
+and listens on:
+Port 8080
+
+
+20. Check Status
+sudo systemctl status jenkins
+
+Shows:
+running
+
+or
+failed
+
+
+A successful output looks like:
+Active: active (running)
+
+
+Final Result
+After the script completes:
+Operating System Updated
+        ↓
+Git Installed
+        ↓
+Java 21 Installed
+        ↓
+Maven Downloaded & Configured
+        ↓
+Jenkins Repository Added
+        ↓
+Jenkins Installed
+        ↓
+Jenkins Enabled on Boot
+        ↓
+Jenkins Running on Port 8080
+
+You can then access Jenkins at:
+http://<EC2-PUBLIC-IP>:8080
+
+and retrieve the initial admin password with:
+sudo cat /var/lib/jenkins/secrets/initialAdminPassword
+
+
