@@ -1,0 +1,41 @@
+sudo yum -y update
+
+sudo yum install -y git
+
+sudo yum install -y java-21-amazon-corretto
+sudo yum install -y java-21-amazon-corretto-devel
+
+cd /opt
+
+sudo wget https://dlcdn.apache.org/maven/maven-3/3.9.16/binaries/apache-maven-3.9.16-bin.tar.gz
+
+sudo tar -xvf apache-maven-3.9.16-bin.tar.gz
+
+cd ~
+
+echo 'export M2_HOME=/opt/apache-maven-3.9.16' >> ~/.bash_profile
+echo 'export M2=$M2_HOME/bin' >> ~/.bash_profile
+echo 'export PATH=$M2:$PATH' >> ~/.bash_profile
+
+source ~/.bash_profile
+
+echo $M2_HOME
+
+git --version
+java --version
+mvn --version
+
+sudo wget -O /etc/yum.repos.d/jenkins.repo \
+https://pkg.jenkins.io/redhat-stable/jenkins.repo
+
+sudo rpm --import https://pkg.jenkins.io/redhat-stable/jenkins.io-2023.key
+
+sudo yum -y upgrade
+
+sudo yum install -y jenkins
+
+sudo systemctl daemon-reload
+sudo systemctl enable jenkins
+sudo systemctl start jenkins
+
+sudo systemctl status jenkins
